@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://owlclient.dev/schemas/server-media/catalog.v1.json",
+  "title": "Owl Server Media catalog (API v1)",
+  "description": "Output of scripts/build.mjs, served as /v1/servers.json. Clients must ignore unknown properties: adding a field is not a breaking change. Removing or renaming one is, and requires a new API version.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["apiVersion", "schemaVersion", "generatedAt", "version", "mediaBaseUrl", "servers", "addresses", "wildcardDomains"],
+  "properties": {
+    "apiVersion": {
+      "const": "v1"
+    },
+    "schemaVersion": {
+      "description": "Version of the server metadata contract these entries were built from.",
+      "const": 1
+    },
+    "generatedAt": {
+      "description": "RFC 3339 UTC timestamp. Derived from SOURCE_DATE_EPOCH or the HEAD commit time so identical input yields identical output.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
+      "description": "Content hash (sha256, first 16 hex chars) of servers, addresses and wildcardDomains. Changes only when the content changes; used as the ETag.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "mediaBaseUrl": {
+      "description": "Absolute base URL. Media entries are relative to it, so the CDN host can change without rebuilding the catalog.",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "addresses", "primaryAddress", "minecraftVersions", "gameTypes", "primaryColor", "media"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "addresses": { "type": "array", "items": { "type": "string" } },
+          "primaryAddress": { "type": "string" },
+          "wildcardDomains": { "type": "array", "items": { "type": "string" } },
+          "minecraftVersions": { "type": "array", "items": { "type": "string" } },
+          "gameTypes": { "type": "array", "items": { "type": "string" } },
+          "primaryColor": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+          "website": { "type": "string" },
+          "socials": { "type": "object" },
+          "media": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "icon": { "$ref": "#/$defs/mediaAsset" },
+              "logo": { "$ref": "#/$defs/mediaAsset" },
+              "background": { "$ref": "#/$defs/mediaAsset" },
+              "banner": { "$ref": "#/$defs/mediaAsset" }
+            }
+          }
+        }
+      }
+    },
+    "addresses": {
+      "description": "Normalized hostname to server id. Clients look up the hostname the player typed, lowercased, without a trailing dot or port.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "wildcardDomains": {
+      "description": "Wildcard entries. A hostname matches when it equals the domain or ends with '.' + domain. Exact addresses win over wildcards.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domain", "id"],
+        "additionalProperties": false,
+        "properties": {
+          "domain": { "type": "string" },
+          "id": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mediaAsset": {
+      "type": "object",
+      "required": ["url", "sha256", "bytes", "width", "height", "contentType"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "contentType": { "enum": ["image/png", "image/webp"] }
+      }
+    }
+  }
+}

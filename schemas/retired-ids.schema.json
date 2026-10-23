@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://owlclient.dev/schemas/server-media/retired-ids.v1.json",
+  "title": "Owl Server Media retired ids",
+  "description": "Ids that were used by a server and must never be reused for a different server. Stable URLs depend on this rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "retired"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "retired": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "retiredOn", "reason"],
+        "properties": {
+          "id": { "$ref": "https://owlclient.dev/schemas/server-media/metadata.v1.json#/$defs/serverId" },
+          "retiredOn": { "type": "string", "format": "date" },
+          "reason": { "type": "string", "minLength": 5, "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

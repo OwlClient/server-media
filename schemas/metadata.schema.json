@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://owlclient.dev/schemas/server-media/metadata.v1.json",
+  "title": "Owl Server Media metadata (v1)",
+  "description": "Contract for servers/<id>/metadata.json. Unknown fields are rejected. Semantic rules that JSON Schema cannot express (id equals directory name, primaryAddress listed in addresses, uniqueness across servers, retired ids) are enforced by scripts/validate.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "addresses",
+    "primaryAddress",
+    "minecraftVersions",
+    "gameTypes",
+    "primaryColor"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this metadata contract. Must be 1 for this schema.",
+      "const": 1
+    },
+    "id": {
+      "description": "Stable identifier. Equals the directory name under servers/. Never derived from the display name.",
+      "$ref": "#/$defs/serverId"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name shown to players.",
+      "$ref": "#/$defs/displayText",
+      "maxLength": 48
+    },
+    "description": {
+      "type": "string",
+      "description": "Short single-paragraph description.",
+      "$ref": "#/$defs/displayText",
+      "minLength": 10,
+      "maxLength": 280
+    },
+    "addresses": {
+      "description": "Hostnames players use to join. Ports, IP literals and schemes are not allowed.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/hostname"
+      }
+    },
+    "primaryAddress": {
+      "description": "The address shown first. Must be one of addresses.",
+      "$ref": "#/$defs/hostname"
+    },
+    "wildcardDomains": {
+      "description": "Opt-in domains. Every subdomain of each entry resolves to this server. Use only when the network really answers on all of them.",
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/hostname"
+      }
+    },
+    "minecraftVersions": {
+      "description": "Minecraft versions the server supports.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/minecraftVersion"
+      }
+    },
+    "gameTypes": {
+      "description": "Game modes offered. Values come from a closed vocabulary; adding one is a schema change.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/gameType"
+      }
+    },
+    "primaryColor": {
+      "description": "Brand color as #RRGGBB.",
+      "$ref": "#/$defs/hexColor"
+    },
+    "website": {
+      "description": "Official website, HTTPS only.",
+      "$ref": "#/$defs/httpsUrl"
+    },
+    "socials": {
+      "description": "Official social accounts. Only the networks listed here are accepted.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "discord": {
+          "$ref": "#/$defs/discordInvite"
+        },
+        "x": {
+          "$ref": "#/$defs/xProfile"
+        },
+        "youtube": {
+          "$ref": "#/$defs/youtubeChannel"
+        },
+        "tiktok": {
+          "$ref": "#/$defs/tiktokProfile"
+        },
+        "instagram": {
+          "$ref": "#/$defs/instagramProfile"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "serverId": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "displayText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\s\\p{Cc}](?:[^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "hostname": {
+      "description": "Lowercase ASCII DNS name with at least two labels. Non-ASCII names must be given in punycode (xn--).",
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 253,
+      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$"
+    },
+    "minecraftVersion": {
+      "type": "string",
+      "enum": [
+        "1.8.9",
+        "1.21.11"
+      ]
+    },
+    "gameType": {
+      "type": "string",
+      "enum": [
+        "PvP",
+        "PvE",
+        "Survival",
+        "Skyblock",
+        "Factions",
+        "Minigames",
+        "Prison",
+        "Creative",
+        "Roleplay",
+        "Lobby",
+        "Other"
+      ]
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://"
+    },
+    "discordInvite": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://(?:discord\\.gg|discord\\.com/invite)/[A-Za-z0-9-]{2,32}$"
+    },
+    "xProfile": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://(?:x|twitter)\\.com/[A-Za-z0-9_]{1,15}$"
+    },
+    "youtubeChannel": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://(?:www\\.)?youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/[A-Za-z0-9_-]{10,40})$"
+    },
+    "tiktokProfile": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://(?:www\\.)?tiktok\\.com/@[A-Za-z0-9._]{2,24}$"
+    },
+    "instagramProfile": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 200,
+      "pattern": "^https://(?:www\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?$"
+    }
+  }
+}
