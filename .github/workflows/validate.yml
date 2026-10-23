@@ -1,0 +1,63 @@
+# Pull request validation. This workflow runs on untrusted code from forks, so it must never
+# receive secrets, never use pull_request_target, and never write to the repository.
+name: Validate
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate, test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Validate every server
+        run: npm run validate
+
+      - name: Build catalog
+        run: npm run build
+
+      - name: Check that the build is reproducible
+        run: |
+          node scripts/build.mjs --out "$RUNNER_TEMP/catalog-second-build"
+          diff -r dist "$RUNNER_TEMP/catalog-second-build"
+
+      - name: Upload catalog preview
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: catalog-preview
+          path: dist/
+          if-no-files-found: ignore
+          retention-days: 7
