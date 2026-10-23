@@ -114,7 +114,8 @@ describe('catalog build', () => {
     const catalog = JSON.parse(await readFile(path.join(out, 'v1', 'servers.json'), 'utf8'));
     assert.deepEqual(catalog.servers, []);
     assert.deepEqual(catalog.addresses, {});
-    assert.deepEqual(await listTree(path.join(out, 'servers')).catch(() => []), []);
+    // The directory must exist even when empty: the publish job uploads it, and a missing source fails the sync.
+    assert.deepEqual(await listTree(path.join(out, 'servers')), []);
   });
 
   it('refuses to build when any validation problem exists, and reports them', async () => {

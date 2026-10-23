@@ -79,6 +79,8 @@ export async function buildCatalog({ root, outDir, publish, mediaBaseUrl, genera
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(path.join(outDir, API_VERSION), { recursive: true });
+  // Created even when no server is published: the publish job syncs this directory, and a missing source fails the upload.
+  await mkdir(path.join(outDir, SERVERS_DIR), { recursive: true });
 
   const servers = [];
   for (const server of included) {
