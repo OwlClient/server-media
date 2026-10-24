@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "hylex",
+  "name": "Hylex",
+  "description": "Brazilian Minecraft Java Edition network with BedWars, Duels, The Bridge, Academy practice modes and player clans.",
+  "addresses": [
+    "hylex.gg",
+    "original.hylex.gg"
+  ],
+  "primaryAddress": "hylex.gg",
+  "minecraftVersions": [
+    "1.8.9",
+    "1.21.11"
+  ],
+  "gameTypes": [
+    "Minigames",
+    "PvP"
+  ],
+  "primaryColor": "#314E9A",
+  "website": "https://hylex.gg",
+  "socials": {
+    "discord": "https://discord.gg/hylex",
+    "x": "https://twitter.com/HylexMC",
+    "youtube": "https://www.youtube.com/channel/UCZmIJ5CZXYt-pTVfVwpMjFA",
+    "tiktok": "https://www.tiktok.com/@hylexoficial"
+  }
+}
