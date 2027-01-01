@@ -1,0 +1,7 @@
+# Maintainers review every change. The team must exist in the OwlClient organization; create it
+# before enabling branch protection, otherwise GitHub does not assign reviewers.
+*                    @OwlClient/maintainers
+/servers/            @OwlClient/maintainers
+/schemas/            @OwlClient/maintainers
+/scripts/            @OwlClient/maintainers
+/.github/            @OwlClient/maintainers

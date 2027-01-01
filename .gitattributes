@@ -1,0 +1,7 @@
+# Text files use LF so that generated JSON and catalog output is identical on every OS.
+* text=auto eol=lf
+# Media is binary. Git must never try to normalize line endings in it.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "example-server",
+  "name": "Example Server",
+  "description": "Fictional network used to document and test the Owl server media format. It is not a real server.",
+  "addresses": [
+    "play.example.net",
+    "mc.example.net"
+  ],
+  "primaryAddress": "play.example.net",
+  "minecraftVersions": [
+    "1.8.9",
+    "1.21.11"
+  ],
+  "gameTypes": [
+    "PvP",
+    "Survival"
+  ],
+  "primaryColor": "#2E6CF0",
+  "website": "https://example.net",
+  "socials": {
+    "discord": "https://discord.gg/example-server"
+  }
+}
